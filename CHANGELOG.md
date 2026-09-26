@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/).
 ### Fixed
 
 - [Breaking] `@GraphQLIgnore`'d elements can still cause conflicts [#486](https://github.com/leangen/graphql-spqr/pull/486)
+- Ignore enum implementations when mapping GraphQL interfaces [#543](https://github.com/leangen/graphql-spqr/issues/543)
 
 ## [0.12.4] - 2024-01-07
 

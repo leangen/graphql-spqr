@@ -8,6 +8,7 @@ import io.leangen.graphql.annotations.types.GraphQLInterface;
 import io.leangen.graphql.generator.BuildContext;
 import io.leangen.graphql.generator.mapping.TypeMappingEnvironment;
 import io.leangen.graphql.generator.mapping.strategy.InterfaceMappingStrategy;
+import io.leangen.graphql.util.ClassUtils;
 import io.leangen.graphql.util.Utils;
 
 import java.lang.reflect.AnnotatedElement;
@@ -82,6 +83,7 @@ public class InterfaceMapper extends CachingMapper<GraphQLInterfaceType, GraphQL
 
     private Optional<GraphQLObjectType> getImplementingType(AnnotatedType implType, TypeMappingEnvironment env) {
         return Optional.of(implType)
+                .filter(impl -> !ClassUtils.getRawType(impl.getType()).isEnum())
                 .filter(impl -> !interfaceStrategy.supports(impl))
                 .map(impl -> env.operationMapper.toGraphQLType(impl, env))
                 .filter(impl -> impl instanceof GraphQLObjectType)

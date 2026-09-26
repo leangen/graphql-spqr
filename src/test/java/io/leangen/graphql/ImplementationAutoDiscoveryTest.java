@@ -1,5 +1,7 @@
 package io.leangen.graphql;
 
+import graphql.schema.GraphQLEnumType;
+import graphql.schema.GraphQLInterfaceType;
 import graphql.schema.GraphQLSchema;
 import io.leangen.graphql.annotations.GraphQLArgument;
 import io.leangen.graphql.annotations.GraphQLQuery;
@@ -12,6 +14,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Tests whether auto-discovered interface implementation types are correctly registered in the schema
@@ -55,6 +58,20 @@ public class ImplementationAutoDiscoveryTest {
         GraphQLSchema schema = schemaFor(new AutoExplicitService());
         assertNotNull(schema.getType("One"));
         assertNotNull(schema.getType("Two"));
+    }
+
+    @Test
+    public void enumInterfaceImplementationDoesNotLeaveUnresolvedTypeReferenceTest() {
+        GraphQLSchema schema = new TestSchemaGenerator()
+                .withOperationsFromSingleton(new EnumImplementationService())
+                .withImplementationDiscoveryStrategy(new DefaultImplementationDiscoveryStrategy()
+                        .withAdditionalImplementations(EnumImplementation.class, ObjectImplementation.class))
+                .generate();
+
+        GraphQLInterfaceType interfaceType = (GraphQLInterfaceType) schema.getType("EnumImplemented");
+        assertEquals(1, schema.getImplementations(interfaceType).size());
+        assertEquals("ObjectImplementation", schema.getImplementations(interfaceType).get(0).getName());
+        assertTrue(schema.getType("EnumImplementation") instanceof GraphQLEnumType);
     }
 
     private GraphQLSchema schemaFor(Object service) {
@@ -120,6 +137,40 @@ public class ImplementationAutoDiscoveryTest {
         @GraphQLQuery(name = "two")
         public Two findTwo() {
             return new Two();
+        }
+    }
+
+    @GraphQLInterface(name = "EnumImplemented")
+    public interface EnumImplemented {
+        String getName();
+    }
+
+    public enum EnumImplementation implements EnumImplemented {
+        INSTANCE;
+
+        @Override
+        public String getName() {
+            return name();
+        }
+    }
+
+    public static class ObjectImplementation implements EnumImplemented {
+
+        @Override
+        public String getName() {
+            return "object";
+        }
+
+        public EnumImplementation getEnumImplementation() {
+            return EnumImplementation.INSTANCE;
+        }
+    }
+
+    public static class EnumImplementationService {
+
+        @GraphQLQuery
+        public EnumImplemented find() {
+            return new ObjectImplementation();
         }
     }
 
