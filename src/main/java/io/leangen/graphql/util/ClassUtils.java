@@ -262,7 +262,8 @@ public class ClassUtils {
      * @see ClassUtils#isGetter(Method)
      */
     public static boolean isSetter(Method setter) {
-        return isReal(setter) && setter.getName().startsWith("set") && setter.getParameterCount() == 1;
+        return isReal(setter) && setter.getName().startsWith("set") && setter.getName().length() > 3
+                && setter.getParameterCount() == 1;
     }
 
     public static boolean isReal(Method method) {
